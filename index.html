@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Comunicado importante</title>
+<meta name="claude:search" content="Página interativa em formato de chat colorido e ousado, no estilo neo-brutalista. Mensagens aparecem digitando uma a uma e terminam com a pergunta Você aceita?. O botão Não foge do cursor e o Sim leva a um carimbo de fechado com confete.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#5b2cff;--ink:#140a2e;--lime:#c8ff3d;--pink:#ff5fa2;--sun:#ffd23f;--card:#f1ecff;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#3b1aa8;--card:#e6deff}}
+:root[data-theme="dark"]{--bg:#3b1aa8;--card:#e6deff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;
+ background:var(--bg) radial-gradient(rgba(255,255,255,.18) 1.6px,transparent 1.6px) 0 0/22px 22px}
+.chat{margin:16px auto;width:min(94vw,440px);background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--sun);border-bottom:3px solid var(--ink)}
+.av{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:24px}
+.nm{font-weight:800;font-size:1.05rem;line-height:1.1}
+.st{font-size:.8rem;opacity:.75}
+.feed{display:flex;flex-direction:column;gap:12px;padding:18px 16px}
+.b{max-width:88%;padding:13px 16px;background:#fff;border:3px solid var(--ink);border-radius:20px 20px 20px 4px;box-shadow:4px 4px 0 var(--ink);font-size:clamp(1rem,3.9vw,1.15rem);line-height:1.35;animation:pop .35s cubic-bezier(.2,1.5,.4,1) both;transform-origin:left bottom}
+.b.me{align-self:flex-end;background:var(--lime);border-radius:20px 20px 4px 20px;transform-origin:right bottom;font-weight:800}
+.b.big{font-size:clamp(1.5rem,7vw,1.9rem);font-weight:800;background:var(--pink)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.dots{display:flex;gap:5px;padding:14px 16px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--ink);animation:jump .9s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes jump{0%,60%,100%{transform:none}30%{transform:translateY(-6px)}}
+.row{display:flex;gap:14px;align-items:center;min-height:56px;padding:6px 16px 20px;border-top:3px dashed rgba(20,10,46,.25)}
+.btn{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--lime);border:3px solid var(--ink);border-radius:999px;padding:12px 30px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+#no{background:#fff;transition:left .25s cubic-bezier(.3,1.6,.5,1),top .25s cubic-bezier(.3,1.6,.5,1),transform .2s}
+#no.fly{position:fixed;z-index:5}
+.btn:hover{transform:translate(-2px,-2px) scale(1.04)}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.sticker{align-self:center;background:var(--sun);border:4px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:6px 22px;font-weight:800;font-size:clamp(2rem,10vw,3rem);transform:rotate(-5deg);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:rotate(-5deg) scale(2.4);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}
+a.btn{align-self:center;text-decoration:none;background:var(--pink)}
+.fall{position:fixed;top:-40px;font-size:24px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.b,.sticker,.dots i{animation:none}#no{transition:none}}
+</style>
+</head>
+<body>
+<main class="chat">
+  <div class="top"><div class="av">🏹</div><div><div class="nm">Cupido home office de alguém muito interessado</div><div class="st" id="st">online (nervoso)</div></div></div>
+  <div class="feed" id="feed"></div>
+  <div class="row" id="row" hidden>
+    <button class="btn" id="yes">Sim</button>
+    <button class="btn" id="no">Não</button>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),feed=$('feed'),st=$('st');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+new MutationObserver(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})).observe(feed,{childList:true});
+const add=(html,cls)=>{const d=document.createElement('div');d.className='b '+(cls||'');d.innerHTML=html;feed.appendChild(d);return d};
+async function say(html,cls,ms){
+  st.textContent='digitando…';
+  const t=document.createElement('div');t.className='b dots';t.innerHTML='<i></i><i></i><i></i>';feed.appendChild(t);
+  await wait(ms||1300);t.remove();st.textContent='online (nervoso)';return add(html,cls);
+}
+(async()=>{
+  await wait(500);
+  await say('Oi! 👋',null,800);
+  await say('Peço licença para utilizar esse canal de comunicação para uma finalidade um pouco diferente do habitual, mas gostaria de um date contigo.',null,2200);
+  await say('Você aceita?','big',1200);
+  $('row').hidden=false;
+})();
+
+const no=$('no'),yes=$('yes');let dodges=0,ph=null;
+function flee(e){
+  e.preventDefault();dodges++;
+  if(!no.classList.contains('fly')){
+    const r=no.getBoundingClientRect();
+    ph=document.createElement('span');ph.style.cssText='display:inline-block;width:'+r.width+'px;height:'+r.height+'px';
+    no.parentNode.insertBefore(ph,no);
+    no.classList.add('fly');no.style.left=r.left+'px';no.style.top=r.top+'px';
+  }
+  const w=no.offsetWidth,h=no.offsetHeight,y=yes.getBoundingClientRect();
+  let x,t,n=0;
+  do{x=Math.random()*(innerWidth-w-16)+8;t=Math.random()*(innerHeight-h-16)+8;n++}
+  while(n<30&&Math.abs(x-y.left)<y.width+60&&Math.abs(t-y.top)<y.height+60);
+  no.style.left=x+'px';no.style.top=t+'px';
+  no.style.transform='scale('+Math.max(.55,1-dodges*.04)+')';
+  yes.style.transform='scale('+Math.min(1.5,1+dodges*.05)+')';
+}
+['pointerenter','pointerdown','touchstart','click'].forEach(ev=>no.addEventListener(ev,flee,{passive:false}));
+no.addEventListener('focus',flee);
+document.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||$('row').hidden)return;
+  const r=no.getBoundingClientRect();
+  if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<Math.max(r.width,r.height)/2+60)flee(e);
+});
+
+yes.onclick=async()=>{
+  $('row').hidden=true;no.style.display='none';
+  add('Sim 😎','me');
+  const em=['🎉','🍕','🥳','✨','🍿'];
+  for(let i=0;i<60;i++){
+    const s=document.createElement('span');s.className='fall';s.textContent=em[i%em.length];
+    s.style.left=Math.random()*100+'vw';s.style.fontSize=(18+Math.random()*28)+'px';
+    s.style.animationDuration=(2.5+Math.random()*3)+'s';s.style.animationDelay=(Math.random()*1.2)+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),7500);
+  }
+  await say('Eu sabia que você ia dizer isso (nem sabia, tô suando).',null,1200);
+  const s=document.createElement('div');s.className='sticker';s.textContent='FECHADO!';feed.appendChild(s);
+  await wait(500);
+  const a=document.createElement('a');a.className='btn';a.href='https://wa.me/5521971585514?text=oi%2C%20eu%20aceito!';a.target='_blank';a.rel='noopener';a.textContent='Combinar o dia no WhatsApp';feed.appendChild(a);
+};
+</script>
+</body>
+</html>
